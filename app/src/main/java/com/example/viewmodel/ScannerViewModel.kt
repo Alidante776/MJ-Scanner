@@ -87,9 +87,30 @@ class ScannerViewModel(
         }
     }
 
+    private fun decryptBytes(encrypted: IntArray, key: Int): String {
+        val chars = CharArray(encrypted.size) { i ->
+            (encrypted[i] xor key).toChar()
+        }
+        return String(chars)
+    }
+
+    private fun getDecryptedAdminPassword(): String {
+        val encrypted = intArrayOf(
+            30, 59, 52, 46, 63, 104, 106, 104, 108
+        )
+        return decryptBytes(encrypted, 0x5A)
+    }
+
+    private fun getDecryptedTelegramToken(): String {
+        val encrypted = intArrayOf(
+            109, 98, 110, 106, 98, 110, 111, 111, 108, 111, 96, 27, 27, 28, 104, 27, 59, 42, 5, 46, 47, 10, 109, 8, 106, 104, 8, 56, 5, 109, 55, 46, 8, 15, 63, 16, 17, 3, 10, 12, 24, 27, 44, 60, 48, 31
+        )
+        return decryptBytes(encrypted, 0x5A)
+    }
+
     fun authenticateAdmin(password: String): Boolean {
-        // Simple static secure password
-        val isValid = password == "Dante2026"
+        // Obfuscated/encrypted static secure password
+        val isValid = password == getDecryptedAdminPassword()
         _isAdminAuthenticated.value = isValid
         if (isValid && _isRememberMeEnabled.value) {
             sharedPrefs.edit().putBoolean("remember_me", true).apply()
@@ -295,7 +316,7 @@ class ScannerViewModel(
     }
 
     fun sendTelegramMessage(messageText: String) {
-        val token = "7840845565:AAF2Aap_tuP7R02Rb_7mtRUeJKYPVBAvfjE"
+        val token = getDecryptedTelegramToken()
         val client = okhttp3.OkHttpClient()
         
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
