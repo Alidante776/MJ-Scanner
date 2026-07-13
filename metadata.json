@@ -1,0 +1,6 @@
+{
+  "name": "MJ Scanner",
+  "description": "A premium, fake high-tech scanner with dark RGB neon UI, customizable results, and an advanced admin panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
